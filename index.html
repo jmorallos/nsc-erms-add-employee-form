@@ -6,27 +6,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
     <style>
-        /* *, *::after, *::before {
-            outline: 0.1px solid rgba(0,0,0,0.1);
-        } */
-
-
         form {
             max-width: 800px;
             margin: 0 auto;
             padding: 20px;
+        }
+
+        form input,
+        form select {
+            width: 100%;
+        }
+
+        form input[type="radio"] {
+            width: unset;
         }
     </style>
 </head>
 
 <body>
     <form id="add-employee-form">
+
         <fieldset>
             <legend>Personal Information</legend>
 
             <div>
                 <label for="employee-id">Employee ID</label>
-                <input type="text" id="employee-id" name="employee-id" />
+                <input type="text" id="employee-id" name="employee-id" required />
             </div>
 
             <div>
@@ -41,46 +46,61 @@
                     title="Letters only, with optional apostrophe or hyphen." required />
             </div>
 
-            <div></div>
-            <label for="birth-date">Birth Date</label>
-            <input type="date" id="birth-date" name="birth-date" />
+            <div>
+                <label for="birth-date">Birth Date</label>
+                <input type="date" id="birth-date" name="birth-date" />
+            </div>
 
-            <label for="contact-number">Contact Number</label>
-            <input type="text" id="contact-number" name="contact-number" pattern="09[0-9]{9}"
-                title="Enter a valid 11-digit mobile number starting with 09." />
+            <div>
+                <label for="address">Address</label>
+                <input type="text" id="address" name="address" />
+            </div>
 
-            <label for="email">Email</label>
-            <input type="email" id="email" name="email" pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"
-                title="Enter a valid email address." />
+            <div>
+                <label for="contact-number">Contact Number</label>
+                <input type="text" id="contact-number" name="contact-number" pattern="09[0-9]{9}"
+                    title="Enter a valid 11-digit mobile number starting with 09." />
+            </div>
+
+            <div>
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"
+                    title="Enter a valid email address." />
+            </div>
 
         </fieldset>
 
         <fieldset>
             <legend>Employment Information</legend>
 
-            <label for="department">Department</label>
-            <select id="department">
-                <option value="">Select Department</option>
-                <option value="bsit">BSIT</option>
-                <option value="bsoa">BSOA</option>
-                <option value="beed">BEED</option>
-            </select>
+            <div>
+                <label for="department-select">Department</label>
+                <select id="department-select">
+                    <option value="">Select Department</option>
+                </select>
+            </div>
 
-            <label>Position</label>
-            <input type="text" id="position" name="position" />
+            <div>
+                <label for="position-select">Position</label>
+                <select id="position-select">
+                    <option value="">Select Position</option>
+                </select>
 
-            <label for="">Employment Status</label>
-
-            <div class="employment-status-radio">
-                <input type="radio" id="status-active" name="employment-status" value="acive" checked />
-                <label for="status-active">Active</label>
-
-                <input type="radio" id="status-inactive" name="employment-status" value="inactive" />
-                <label for="status-inactive">Inactive</label>
             </div>
 
 
-            <label></label>
+            <div>
+                <label for="">Employment Status</label>
+
+                <div class="employment-status-radio">
+                    <input type="radio" id="status-active" name="employment-status" value="acive" checked />
+                    <label for="status-active">Active</label>
+
+                    <input type="radio" id="status-inactive" name="employment-status" value="inactive" />
+                    <label for="status-inactive">Inactive</label>
+                </div>
+            </div>
+
         </fieldset>
 
         <button type="submit" id="add-employee-button">Add Employee</button>
@@ -88,6 +108,104 @@
 
     <script>
 
+        const departmentSelect = document.getElementById('department-select');
+        const positionSelect = document.getElementById('position-select')
+
+        const DATABASE = {
+            EMPLOYEE_TABLE: [],
+
+            DEPARTMENT_TABLE: [
+                {
+                    label: "Information Technology",
+                    value: "cit"
+                },
+                {
+                    label: "Business and Office Administration",
+                    value: "cboa"
+                },
+                {
+                    label: "Hospitality Management",
+                    value: "chm"
+                },
+                {
+                    label: "Education",
+                    value: "coe"
+                }
+            ],
+
+            POSITION_TABLE: [
+                { 
+                    label: "Administrator", 
+                    value: "administrator" 
+                },
+                { 
+                    label: "Dean", 
+                    value: "dean" },
+                { 
+                    label: "Department Head", 
+                    value: "department_head" 
+                },
+                { 
+                    label: "Faculty", 
+                    value: "faculty" 
+                },
+                { 
+                    label: "Registrar", 
+                    value: "registrar" 
+                },
+                { 
+                    label: "Accounting Staff", 
+                    value: "accounting_staff" 
+                },
+                { 
+                    label: "Guidance Counselor", 
+                    value: "guidance_counselor" 
+                },
+                { 
+                    label: "Librarian", 
+                    value: "librarian" 
+                },
+                { 
+                    label: "IT Administrator", 
+                    value: "it_admin" 
+                },
+                {
+                    label: "Instructor",
+                    value: "instructor"
+                },
+                {
+                    label: "Professor",
+                    value: "professor"
+                },
+            ]
+
+            
+        };
+
+
+        DATABASE.POSITION_TABLE.forEach((pos) => {
+            const opt = document.createElement('option');
+            opt.setAttribute('value', pos.value);
+            opt.textContent = pos.label;
+
+            positionSelect.append(opt);
+        });
+
+        DATABASE.DEPARTMENT_TABLE.forEach((dep) => {
+            const opt = document.createElement('option');
+            opt.textContent = dep.label;
+            opt.setAttribute("value", dep.value);
+
+            departmentSelect.append(opt);
+        })
+
+        const validateForm = () => {
+
+        }
+
+        const submitForm = () => {
+
+        }
     </script>
 </body>
 
