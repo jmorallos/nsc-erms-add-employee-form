@@ -4,209 +4,273 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Employee Form (Improved)</title>
+
     <style>
+        *, *::before, *::after {
+            padding: 0;
+            margin: 0;
+            box-sizing: border-box;
+        }
+
         form {
             max-width: 800px;
             margin: 0 auto;
             padding: 20px;
+            border: 1px solid black;
         }
 
-        form input,
-        form select {
+        fieldset {
+            border: none;
+        }
+
+        input,
+        select {
             width: 100%;
+            margin-bottom: 6px;
+            padding: 6px;
         }
 
-        form input[type="radio"] {
-            width: unset;
+        input[type="radio"] {
+            width: auto;
+        }
+
+        small {
+            display: block;
+            color: red;
+            margin-bottom: 10px;
         }
     </style>
 </head>
 
 <body>
+
     <form id="add-employee-form">
 
         <fieldset>
             <legend>Personal Information</legend>
 
-            <div>
-                <label for="employee-id">Employee ID</label>
-                <input type="text" id="employee-id" name="employee-id" required />
-            </div>
-
-            <div>
-                <label for="first-name">First Name</label>
-                <input type="text" id="first-name" name="first-name" pattern="[A-Za-z]+(?:['-][A-Za-z]+)?"
-                    title="Letters only, with optional apostrophe or hyphen." required />
-            </div>
-
-            <div>
-                <label for="last-name">Last Name</label>
-                <input type="text" id="last-name" name="last-name" pattern="[A-Za-z]+(?:['-][A-Za-z]+)?"
-                    title="Letters only, with optional apostrophe or hyphen." required />
-            </div>
-
-            <div>
-                <label for="birth-date">Birth Date</label>
-                <input type="date" id="birth-date" name="birth-date" />
-            </div>
-
-            <div>
-                <label for="address">Address</label>
-                <input type="text" id="address" name="address" />
-            </div>
-
-            <div>
-                <label for="contact-number">Contact Number</label>
-                <input type="text" id="contact-number" name="contact-number" pattern="09[0-9]{9}"
-                    title="Enter a valid 11-digit mobile number starting with 09." />
-            </div>
-
-            <div>
-                <label for="email">Email</label>
-                <input type="email" id="email" name="email" pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"
-                    title="Enter a valid email address." />
-            </div>
-
+            <input id="employee-id" name="employee-id" placeholder="Employee ID" />
+            <input id="first-name" name="first-name" placeholder="First Name" />
+            <input id="last-name" name="last-name" placeholder="Last Name" />
+            <input id="birth-date" name="birth-date" type="date" />
+            <input id="address" name="address" placeholder="Address" />
+            <input id="contact-number" name="contact-number" placeholder="Contact Number" />
+            <input id="email" name="email" placeholder="Email" />
         </fieldset>
 
         <fieldset>
             <legend>Employment Information</legend>
 
-            <div>
-                <label for="department-select">Department</label>
-                <select id="department-select">
-                    <option value="">Select Department</option>
-                </select>
-            </div>
+            <select id="department-select" name="department">
+                <option value="">Select Department</option>
+            </select>
+
+            <select id="position-select" name="position">
+                <option value="">Select Position</option>
+            </select>
 
             <div>
-                <label for="position-select">Position</label>
-                <select id="position-select">
-                    <option value="">Select Position</option>
-                </select>
+                <label>Employment Status</label><br>
 
-            </div>
+                <input type="radio" name="employment-status" value="active" checked />
+                <label>Active</label>
 
-
-            <div>
-                <label for="">Employment Status</label>
-
-                <div class="employment-status-radio">
-                    <input type="radio" id="status-active" name="employment-status" value="acive" checked />
-                    <label for="status-active">Active</label>
-
-                    <input type="radio" id="status-inactive" name="employment-status" value="inactive" />
-                    <label for="status-inactive">Inactive</label>
-                </div>
+                <input type="radio" name="employment-status" value="inactive" />
+                <label>Inactive</label>
             </div>
 
         </fieldset>
 
-        <button type="submit" id="add-employee-button">Add Employee</button>
+        <button type="submit">Add Employee</button>
     </form>
 
     <script>
-
-        const departmentSelect = document.getElementById('department-select');
-        const positionSelect = document.getElementById('position-select')
+        const form = document.getElementById("add-employee-form");
+        const departmentSelect = document.getElementById("department-select");
+        const positionSelect = document.getElementById("position-select");
 
         const DATABASE = {
             EMPLOYEE_TABLE: [],
 
             DEPARTMENT_TABLE: [
-                {
-                    label: "Information Technology",
-                    value: "cit"
-                },
-                {
-                    label: "Business and Office Administration",
-                    value: "cboa"
-                },
-                {
-                    label: "Hospitality Management",
-                    value: "chm"
-                },
-                {
-                    label: "Education",
-                    value: "coe"
-                }
+                { label: "Information Technology", value: "cit" },
+                { label: "Business and Office Administration", value: "cboa" },
+                { label: "Hospitality Management", value: "chm" },
+                { label: "Education", value: "coe" }
             ],
 
             POSITION_TABLE: [
-                { 
-                    label: "Administrator", 
-                    value: "administrator" 
-                },
-                { 
-                    label: "Dean", 
-                    value: "dean" },
-                { 
-                    label: "Department Head", 
-                    value: "department_head" 
-                },
-                { 
-                    label: "Faculty", 
-                    value: "faculty" 
-                },
-                { 
-                    label: "Registrar", 
-                    value: "registrar" 
-                },
-                { 
-                    label: "Accounting Staff", 
-                    value: "accounting_staff" 
-                },
-                { 
-                    label: "Guidance Counselor", 
-                    value: "guidance_counselor" 
-                },
-                { 
-                    label: "Librarian", 
-                    value: "librarian" 
-                },
-                { 
-                    label: "IT Administrator", 
-                    value: "it_admin" 
-                },
-                {
-                    label: "Instructor",
-                    value: "instructor"
-                },
-                {
-                    label: "Professor",
-                    value: "professor"
-                },
+                { label: "Administrator", value: "administrator" },
+                { label: "Dean", value: "dean" },
+                { label: "Department Head", value: "department_head" },
+                { label: "Faculty", value: "faculty" },
+                { label: "Registrar", value: "registrar" },
+                { label: "Accounting Staff", value: "accounting_staff" },
+                { label: "Guidance Counselor", value: "guidance_counselor" },
+                { label: "Librarian", value: "librarian" },
+                { label: "IT Administrator", value: "it_admin" },
+                { label: "Instructor", value: "instructor" },
+                { label: "Professor", value: "professor" }
             ]
-
-            
         };
 
-
-        DATABASE.POSITION_TABLE.forEach((pos) => {
-            const opt = document.createElement('option');
-            opt.setAttribute('value', pos.value);
-            opt.textContent = pos.label;
-
-            positionSelect.append(opt);
+        /* ---------------- DROPDOWNS ---------------- */
+        DATABASE.DEPARTMENT_TABLE.forEach(dep => {
+            const opt = document.createElement("option");
+            opt.value = dep.value;
+            opt.textContent = dep.label;
+            departmentSelect.appendChild(opt);
         });
 
-        DATABASE.DEPARTMENT_TABLE.forEach((dep) => {
-            const opt = document.createElement('option');
-            opt.textContent = dep.label;
-            opt.setAttribute("value", dep.value);
+        DATABASE.POSITION_TABLE.forEach(pos => {
+            const opt = document.createElement("option");
+            opt.value = pos.value;
+            opt.textContent = pos.label;
+            positionSelect.appendChild(opt);
+        });
 
-            departmentSelect.append(opt);
-        })
+        /* ---------------- VALIDATION LAYER ---------------- */
+        const VALIDATION = {
+            email: (value) => {
+                if (!value) return "Email is required";
+                const regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+                return regex.test(value) ? null : "Invalid email format";
+            },
 
+            name: (value, field = "Name") => {
+                if (!value) return `${field} is required`;
+                const regex = /^[A-Za-z]+(?:[ '\-][A-Za-z]+)*$/;
+                return regex.test(value) ? null : `Invalid ${field.toLowerCase()}`;
+            },
+
+            contact: (value) => {
+                if (!value) return "Contact number is required";
+                return /^09\d{9}$/.test(value)
+                    ? null
+                    : "Must be 11 digits starting with 09";
+            },
+
+            age: (birthDate, { min = 18, max = 65 } = {}) => {
+                if (!birthDate) return "Birthdate is required";
+
+                const today = new Date();
+                const dob = new Date(birthDate);
+
+                let age = today.getFullYear() - dob.getFullYear();
+                const m = today.getMonth() - dob.getMonth();
+
+                if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+                    age--;
+                }
+
+                if (age < min || age > max) {
+                    return `Age must be between ${min} and ${max}`;
+                }
+
+                return null;
+            }
+        };
+
+        /* ---------------- ERROR UI ---------------- */
+        const showError = (id, message) => {
+            let el = document.getElementById(id + "-error");
+
+            if (!el) {
+                el = document.createElement("small");
+                el.id = id + "-error";
+                document.getElementById(id).after(el);
+            }
+
+            el.textContent = message;
+        };
+
+        const clearErrors = () => {
+            document.querySelectorAll("small[id$='-error']").forEach(el => el.remove());
+        };
+
+        /* ---------------- VALIDATE FORM ---------------- */
         const validateForm = () => {
+            clearErrors();
 
-        }
+            let errors = 0;
 
-        const submitForm = () => {
+            const data = {
+                employeeId: document.getElementById("employee-id").value.trim(),
+                firstName: document.getElementById("first-name").value.trim(),
+                lastName: document.getElementById("last-name").value.trim(),
+                birthDate: document.getElementById("birth-date").value,
+                contact: document.getElementById("contact-number").value.trim(),
+                email: document.getElementById("email").value.trim()
+            };
 
-        }
+            const validators = {
+                employeeId: () => !data.employeeId ? "Employee ID is required" : null,
+                firstName: () => VALIDATION.name(data.firstName, "First name"),
+                lastName: () => VALIDATION.name(data.lastName, "Last name"),
+                birthDate: () => VALIDATION.age(data.birthDate),
+                contact: () => VALIDATION.contact(data.contact),
+                email: () => VALIDATION.email(data.email)
+            };
+
+            Object.entries(validators).forEach(([field, fn]) => {
+                const msg = fn();
+                if (msg) {
+                    showError(field === "contact" ? "contact-number" :
+                        field === "birthDate" ? "birth-date" :
+                            field === "firstName" ? "first-name" :
+                                field === "lastName" ? "last-name" :
+                                    field === "employeeId" ? "employee-id" :
+                                        field, msg);
+
+                    errors++;
+                }
+            });
+
+            const exists = DATABASE.EMPLOYEE_TABLE.some(
+                emp => emp.employeeId === data.employeeId
+            );
+
+            if (exists) {
+                showError("employee-id", "Employee ID already exists");
+                errors++;
+            }
+
+            return errors === 0;
+        };
+
+        /* ---------------- SUBMIT ---------------- */
+        const submitForm = (e) => {
+            e.preventDefault();
+
+            if (!validateForm()) return;
+
+            const formData = new FormData(form);
+
+            const employee = {
+                employeeId: formData.get("employee-id").trim(),
+                firstName: formData.get("first-name").trim(),
+                lastName: formData.get("last-name").trim(),
+                birthDate: formData.get("birth-date"),
+                address: formData.get("address")?.trim() || "",
+                contactNumber: formData.get("contact-number").trim(),
+                email: formData.get("email").trim(),
+                department: formData.get("department"),
+                position: formData.get("position"),
+                employmentStatus: formData.get("employment-status")
+            };
+
+            DATABASE.EMPLOYEE_TABLE.push(employee);
+
+            console.log("EMPLOYEES:", DATABASE.EMPLOYEE_TABLE);
+
+            form.reset();
+        };
+
+        form.addEventListener("submit", submitForm);
+
     </script>
+
 </body>
 
 </html>
