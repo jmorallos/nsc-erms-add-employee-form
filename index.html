@@ -7,7 +7,9 @@
     <title>Employee Form (Improved)</title>
 
     <style>
-        *, *::before, *::after {
+        *,
+        *::before,
+        *::after {
             padding: 0;
             margin: 0;
             box-sizing: border-box;
@@ -44,60 +46,76 @@
 </head>
 
 <body>
+    <button type="button" id="add-employee-modal-button">Add Employee</button>
 
-    <form id="add-employee-form">
+    <div class="add-employee-modal" id="add-employee-modal">
+        <button type="button" id="close-employee-modal-btn">Close</button>
+        <form id="add-employee-form">
 
-        <fieldset>
-            <legend>Personal Information</legend>
+            <fieldset>
+                <legend>Personal Information</legend>
 
-            <input id="employee-id" name="employee-id" placeholder="Employee ID" />
-            <input id="first-name" name="first-name" placeholder="First Name" />
-            <input id="last-name" name="last-name" placeholder="Last Name" />
-            <input id="birth-date" name="birth-date" type="date" />
-            <input id="address" name="address" placeholder="Address" />
-            <input id="contact-number" name="contact-number" placeholder="Contact Number" />
-            <input id="email" name="email" placeholder="Email" />
-        </fieldset>
+                <input id="employee-id" name="employee-id" placeholder="Employee ID" />
+                <input id="first-name" name="first-name" placeholder="First Name" />
+                <input id="last-name" name="last-name" placeholder="Last Name" />
+                <input id="birth-date" name="birth-date" type="date" />
+                <input id="address" name="address" placeholder="Address" />
+                <input id="contact-number" name="contact-number" placeholder="Contact Number" />
+                <input id="email" name="email" placeholder="Email" />
+            </fieldset>
 
-        <fieldset>
-            <legend>Employment Information</legend>
+            <fieldset>
+                <legend>Employment Information</legend>
 
-            <select id="department-select" name="department">
-                <option value="">Select Department</option>
-            </select>
+                <select id="department-select" name="department">
+                    <option value="">Select Department</option>
+                </select>
 
-            <select id="position-select" name="position">
-                <option value="">Select Position</option>
-            </select>
+                <select id="position-select" name="position">
+                    <option value="">Select Position</option>
+                </select>
 
-            <div>
-                <label>Employment Status</label><br>
+                <div>
+                    <label>Employment Status</label><br>
 
-                <input type="radio" name="employment-status" value="active" checked />
-                <label>Active</label>
+                    <label>
+                        <input type="radio" name="employment-status" value="active" checked />
+                        Active
+                    </label>
 
-                <input type="radio" name="employment-status" value="inactive" />
-                <label>Inactive</label>
-            </div>
+                    <label>
+                        <input type="radio" name="employment-status" value="inactive" />
+                        Inactive
+                    </label>
+                </div>
 
-        </fieldset>
+            </fieldset>
 
-        <button type="submit">Add Employee</button>
-    </form>
+            <button type="submit">Add Employee</button>
+        </form>
+    </div>
+
 
     <script>
         const form = document.getElementById("add-employee-form");
         const departmentSelect = document.getElementById("department-select");
         const positionSelect = document.getElementById("position-select");
+        const addEmployeeModalBtn = document.getElementById('add-employee-modal-button');
+        const closeAddEmployeeModalBtn = document.getElementById('close-employee-modal-btn');
+        const addEmployeeModal = document.getElementById('add-employee-modal');
 
-        const DATABASE = {
+        const state = {
+            employeeModalOpen: false,
+        };
+
+        const MOCK_DATABASE = {
             EMPLOYEE_TABLE: [],
 
             DEPARTMENT_TABLE: [
-                { label: "Information Technology", value: "cit" },
-                { label: "Business and Office Administration", value: "cboa" },
-                { label: "Hospitality Management", value: "chm" },
-                { label: "Education", value: "coe" }
+                { label: "Information Technology", value: "information_technology" },
+                { label: "Business and Office Administration", value: "business_and_office_administration" },
+                { label: "Hospitality Management", value: "hospitality_management" },
+                { label: "Education", value: "education" }
             ],
 
             POSITION_TABLE: [
@@ -115,15 +133,42 @@
             ]
         };
 
+
+        const render = () => {
+            renderModal();
+        }
+
+        const setState = (updates) => {
+            Object.assign(state, updates);
+            render();
+        };
+
+
+        const renderModal = () => {
+            addEmployeeModal.style.display = state.employeeModalOpen ? "block" : "none";
+        }
+
+        const openEmployeeForm = () => {
+            setState({
+                employeeModalOpen: true
+            });
+        };
+
+        const closeEmployeeForm = () => {
+            setState({
+                employeeModalOpen: false
+            });
+        };
+
         /* ---------------- DROPDOWNS ---------------- */
-        DATABASE.DEPARTMENT_TABLE.forEach(dep => {
+        MOCK_DATABASE.DEPARTMENT_TABLE.forEach(dep => {
             const opt = document.createElement("option");
             opt.value = dep.value;
             opt.textContent = dep.label;
             departmentSelect.appendChild(opt);
         });
 
-        DATABASE.POSITION_TABLE.forEach(pos => {
+        MOCK_DATABASE.POSITION_TABLE.forEach(pos => {
             const opt = document.createElement("option");
             opt.value = pos.value;
             opt.textContent = pos.label;
@@ -213,21 +258,24 @@
                 email: () => VALIDATION.email(data.email)
             };
 
+            const fieldMap = {
+                contact: "contact-number",
+                birthDate: "birth-date",
+                firstName: "first-name",
+                lastName: "last-name",
+                employeeId: "employee-id"
+            };
+
             Object.entries(validators).forEach(([field, fn]) => {
                 const msg = fn();
-                if (msg) {
-                    showError(field === "contact" ? "contact-number" :
-                        field === "birthDate" ? "birth-date" :
-                            field === "firstName" ? "first-name" :
-                                field === "lastName" ? "last-name" :
-                                    field === "employeeId" ? "employee-id" :
-                                        field, msg);
 
-                    errors++;
-                }
+                if (!msg) return;
+
+                showError(fieldMap[field] || field, msg);
+                errors++;
             });
 
-            const exists = DATABASE.EMPLOYEE_TABLE.some(
+            const exists = MOCK_DATABASE.EMPLOYEE_TABLE.some(
                 emp => emp.employeeId === data.employeeId
             );
 
@@ -257,16 +305,21 @@
                 email: formData.get("email").trim(),
                 department: formData.get("department"),
                 position: formData.get("position"),
-                employmentStatus: formData.get("employment-status")
+                employmentStatus: formData.get("employment-status"),
+                dateCreated: new Date().toLocaleDateString()
             };
 
-            DATABASE.EMPLOYEE_TABLE.push(employee);
+            MOCK_DATABASE.EMPLOYEE_TABLE.push(employee);
 
-            console.log("EMPLOYEES:", DATABASE.EMPLOYEE_TABLE);
+            console.log("EMPLOYEES:", MOCK_DATABASE.EMPLOYEE_TABLE);
 
             form.reset();
         };
 
+
+        render();
+        closeAddEmployeeModalBtn.addEventListener('click', closeEmployeeForm);
+        addEmployeeModalBtn.addEventListener('click', openEmployeeForm);
         form.addEventListener("submit", submitForm);
 
     </script>
