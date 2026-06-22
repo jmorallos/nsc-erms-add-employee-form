@@ -1,20 +1,40 @@
-const form = document.getElementById("employee-form");
-const modal = document.getElementById("employee-modal");
+/* ---------------- ELEMENTS ---------------- */
 
-const departmentSelect =
-    document.getElementById("department-select");
+const $ = (id) => document.getElementById(id);
 
-const positionSelect =
-    document.getElementById("position-select");
+const elements = {
+    form: $("employee-form"),
+    modal: $("employee-modal"),
+    department: $("department-select"),
+    position: $("position-select")
+};
+
+/* ---------------- STATE ---------------- */
 
 const state = {
     employeeModalOpen: false
 };
 
+function render() {
+    elements.modal.style.display =
+        state.employeeModalOpen ? "block" : "none";
+}
+
+function setState(updates) {
+    Object.assign(state, updates);
+    render();
+}
+
+const openModal = () =>
+    setState({ employeeModalOpen: true });
+
+const closeModal = () =>
+    setState({ employeeModalOpen: false });
+
+/* ---------------- DATABASE ---------------- */
+
 const MOCK_DATABASE = {
-
     EMPLOYEE_TABLE: [],
-
     DEPARTMENT_TABLE: [
         {
             label: "Information Technology",
@@ -33,159 +53,80 @@ const MOCK_DATABASE = {
             value: "education"
         }
     ],
-
     POSITION_TABLE: [
-        {
-            label: "Administrator",
-            value: "administrator"
-        },
-        {
-            label: "Dean",
-            value: "dean"
-        },
-        {
-            label: "Department Head",
-            value: "department_head"
-        },
-        {
-            label: "Faculty",
-            value: "faculty"
-        },
-        {
-            label: "Registrar",
-            value: "registrar"
-        },
-        {
-            label: "Accounting Staff",
-            value: "accounting_staff"
-        },
-        {
-            label: "Guidance Counselor",
-            value: "guidance_counselor"
-        },
-        {
-            label: "Librarian",
-            value: "librarian"
-        }
+        { label: "Administrator", value: "administrator" },
+        { label: "Dean", value: "dean" },
+        { label: "Department Head", value: "department_head" },
+        { label: "Faculty", value: "faculty" },
+        { label: "Registrar", value: "registrar" },
+        { label: "Accounting Staff", value: "accounting_staff" },
+        { label: "Guidance Counselor", value: "guidance_counselor" },
+        { label: "Librarian", value: "librarian" }
     ]
 };
 
-/* ---------------- STATE ---------------- */
-
-function render() {
-    modal.style.display =
-        state.employeeModalOpen
-            ? "block"
-            : "none";
-}
-
-function setState(updates) {
-    Object.assign(state, updates);
-    render();
-}
-
-function openModal() {
-    setState({
-        employeeModalOpen: true
-    });
-}
-
-function closeModal() {
-    setState({
-        employeeModalOpen: false
-    });
-}
-
 /* ---------------- DROPDOWNS ---------------- */
 
-function populateDropdowns() {
-
-    MOCK_DATABASE.DEPARTMENT_TABLE.forEach(dep => {
-
-        const option =
-            document.createElement("option");
-
-        option.value = dep.value;
-        option.textContent = dep.label;
-
-        departmentSelect.appendChild(option);
-    });
-
-    MOCK_DATABASE.POSITION_TABLE.forEach(pos => {
-
-        const option =
-            document.createElement("option");
-
-        option.value = pos.value;
-        option.textContent = pos.label;
-
-        positionSelect.appendChild(option);
-    });
+function populateSelect(select, options) {
+    select.append(
+        ...options.map(({ label, value }) => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = label;
+            return option;
+        })
+    );
 }
 
-/* ---------------- FORM DATA ---------------- */
+function populateDropdowns() {
+    populateSelect(
+        elements.department,
+        MOCK_DATABASE.DEPARTMENT_TABLE
+    );
+
+    populateSelect(
+        elements.position,
+        MOCK_DATABASE.POSITION_TABLE
+    );
+}
+
+/* ---------------- FORM CONFIG ---------------- */
+
+const FIELD_IDS = {
+    employeeId: "employee-id",
+    firstName: "first-name",
+    lastName: "last-name",
+    birthDate: "birth-date",
+    address: "address",
+    contact: "contact-number",
+    email: "email",
+    department: "department-select",
+    position: "position-select"
+};
 
 function getFormData() {
-
     return {
-
-        employeeId:
-            document
-                .getElementById("employee-id")
-                .value
-                .trim(),
-
-        firstName:
-            document
-                .getElementById("first-name")
-                .value
-                .trim(),
-
-        lastName:
-            document
-                .getElementById("last-name")
-                .value
-                .trim(),
-
-        birthDate:
-            document
-                .getElementById("birth-date")
-                .value,
-
-        address:
-            document
-                .getElementById("address")
-                .value
-                .trim(),
-
-        contact:
-            document
-                .getElementById("contact-number")
-                .value
-                .trim(),
-
-        email:
-            document
-                .getElementById("email")
-                .value
-                .trim(),
-
-        department:
-            departmentSelect.value,
-
-        position:
-            positionSelect.value
+        employeeId: $("employee-id").value.trim(),
+        firstName: $("first-name").value.trim(),
+        lastName: $("last-name").value.trim(),
+        birthDate: $("birth-date").value,
+        address: $("address").value.trim(),
+        contact: $("contact-number").value.trim(),
+        email: $("email").value.trim(),
+        department: elements.department.value,
+        position: elements.position.value
     };
 }
 
 /* ---------------- VALIDATION ---------------- */
 
 const VALIDATION = {
+    required(value, label) {
+        return value ? null : `${label} is required`;
+    },
 
     email(value) {
-
-        if (!value)
-            return "Email is required";
+        if (!value) return "Email is required";
 
         const regex =
             /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
@@ -195,21 +136,26 @@ const VALIDATION = {
             : "Invalid email format";
     },
 
-    name(value, field) {
-
-        if (!value)
-            return `${field} is required`;
+    name(value, label) {
+        if (!value) return `${label} is required`;
 
         const regex =
             /^[A-Za-z]+(?:[ '-][A-Za-z]+)*$/;
 
         return regex.test(value)
             ? null
-            : `Invalid ${field.toLowerCase()}`;
+            : `Invalid ${label.toLowerCase()}`;
+    },
+
+    employeeId(value) {
+        if (!value) return "Employee ID is required";
+
+        return /^EMP-\d{4}$/.test(value)
+            ? null
+            : "Format must be EMP-0001";
     },
 
     contact(value) {
-
         if (!value)
             return "Contact number is required";
 
@@ -218,18 +164,7 @@ const VALIDATION = {
             : "Must be 11 digits starting with 09";
     },
 
-    employeeId(value) {
-
-        if (!value)
-            return "Employee ID is required";
-
-        return /^EMP-\d{4}$/.test(value)
-            ? null
-            : "Format must be EMP-0001";
-    },
-
     age(birthDate) {
-
         if (!birthDate)
             return "Birthdate is required";
 
@@ -243,250 +178,153 @@ const VALIDATION = {
             today.getFullYear() -
             dob.getFullYear();
 
-        const monthDiff =
-            today.getMonth() -
-            dob.getMonth();
-
-        if (
-            monthDiff < 0 ||
+        const birthdayPassed =
+            today.getMonth() > dob.getMonth() ||
             (
-                monthDiff === 0 &&
-                today.getDate() < dob.getDate()
-            )
-        ) {
-            age--;
-        }
+                today.getMonth() === dob.getMonth() &&
+                today.getDate() >= dob.getDate()
+            );
 
-        if (age < 18 || age > 65)
-            return "Age must be between 18 and 65";
+        if (!birthdayPassed) age--;
 
-        return null;
+        return age >= 18 && age <= 65
+            ? null
+            : "Age must be between 18 and 65";
     }
 };
 
 /* ---------------- ERROR UI ---------------- */
 
 function showError(id, message) {
+    let error = $(`${id}-error`);
 
-    let el =
-        document.getElementById(id + "-error");
+    if (!error) {
+        error = document.createElement("small");
+        error.id = `${id}-error`;
+        error.className = "error";
 
-    if (!el) {
-
-        el = document.createElement("small");
-
-        el.id = id + "-error";
-        el.className = "error";
-
-        document
-            .getElementById(id)
-            .after(el);
+        $(id).after(error);
     }
 
-    el.textContent = message;
+    error.textContent = message;
 }
 
 function clearErrors() {
-
     document
         .querySelectorAll(".error")
-        .forEach(el => el.remove());
+        .forEach((el) => el.remove());
 }
 
-/* ---------------- VALIDATION ---------------- */
+/* ---------------- FORM VALIDATION ---------------- */
 
 function validateForm() {
-
     clearErrors();
 
     const data = getFormData();
 
-    let errors = 0;
-
-    const validators = {
-
-        employeeId:
-            () =>
-                VALIDATION.employeeId(
-                    data.employeeId
-                ),
-
-        firstName:
-            () =>
-                VALIDATION.name(
-                    data.firstName,
-                    "First Name"
-                ),
-
-        lastName:
-            () =>
-                VALIDATION.name(
-                    data.lastName,
-                    "Last Name"
-                ),
-
-        birthDate:
-            () =>
-                VALIDATION.age(
-                    data.birthDate
-                ),
-
-        address:
-            () =>
-                !data.address
-                    ? "Address is required"
-                    : null,
-
-        contact:
-            () =>
-                VALIDATION.contact(
-                    data.contact
-                ),
-
-        email:
-            () =>
-                VALIDATION.email(
-                    data.email
-                ),
-
-        department:
-            () =>
-                !data.department
-                    ? "Department is required"
-                    : null,
-
-        position:
-            () =>
-                !data.position
-                    ? "Position is required"
-                    : null
+    const rules = {
+        employeeId: VALIDATION.employeeId(data.employeeId),
+        firstName: VALIDATION.name(
+            data.firstName,
+            "First Name"
+        ),
+        lastName: VALIDATION.name(
+            data.lastName,
+            "Last Name"
+        ),
+        birthDate: VALIDATION.age(data.birthDate),
+        address: VALIDATION.required(
+            data.address,
+            "Address"
+        ),
+        contact: VALIDATION.contact(data.contact),
+        email: VALIDATION.email(data.email),
+        department: VALIDATION.required(
+            data.department,
+            "Department"
+        ),
+        position: VALIDATION.required(
+            data.position,
+            "Position"
+        )
     };
 
-    const fieldMap = {
+    let valid = true;
 
-        employeeId: "employee-id",
-        firstName: "first-name",
-        lastName: "last-name",
-        birthDate: "birth-date",
-        address: "address",
-        contact: "contact-number",
-        email: "email",
-        department: "department-select",
-        position: "position-select"
-    };
-
-    Object.entries(validators)
-        .forEach(([field, fn]) => {
-
-            const message = fn();
-
-            if (!message)
-                return;
+    Object.entries(rules).forEach(
+        ([field, message]) => {
+            if (!message) return;
 
             showError(
-                fieldMap[field],
+                FIELD_IDS[field],
                 message
             );
 
-            errors++;
-        });
+            valid = false;
+        }
+    );
 
     const duplicateEmployee =
         MOCK_DATABASE.EMPLOYEE_TABLE.some(
-            emp =>
-                emp.employeeId
-                    .trim()
-                    .toLowerCase() ===
-                data.employeeId
-                    .trim()
+            (employee) =>
+                employee.employeeId
                     .toLowerCase()
+                    .trim() ===
+                data.employeeId
+                    .toLowerCase()
+                    .trim()
         );
 
     if (duplicateEmployee) {
-
         showError(
             "employee-id",
             "Employee ID already exists"
         );
 
-        errors++;
+        valid = false;
     }
 
-    return errors === 0;
+    return valid;
 }
 
 /* ---------------- SUBMIT ---------------- */
 
-function submitForm(event) {
+function buildEmployee(formData) {
+    return {
+        employeeId: formData.get("employee-id").trim(),
+        firstName: formData.get("first-name").trim(),
+        lastName: formData.get("last-name").trim(),
+        birthDate: formData.get("birth-date"),
+        address: formData.get("address").trim(),
+        contactNumber: formData
+            .get("contact-number")
+            .trim(),
+        email: formData.get("email").trim(),
+        department: formData.get("department"),
+        position: formData.get("position"),
+        employmentStatus:
+            formData.get("employment-status"),
+        dateCreated: new Date().toISOString()
+    };
+}
 
+function submitForm(event) {
     event.preventDefault();
 
-    if (!validateForm())
-        return;
+    if (!validateForm()) return;
 
-    const formData =
-        new FormData(form);
-
-    const employee = {
-
-        employeeId:
-            formData
-                .get("employee-id")
-                .trim(),
-
-        firstName:
-            formData
-                .get("first-name")
-                .trim(),
-
-        lastName:
-            formData
-                .get("last-name")
-                .trim(),
-
-        birthDate:
-            formData.get("birth-date"),
-
-        address:
-            formData
-                .get("address")
-                .trim(),
-
-        contactNumber:
-            formData
-                .get("contact-number")
-                .trim(),
-
-        email:
-            formData
-                .get("email")
-                .trim(),
-
-        department:
-            formData.get("department"),
-
-        position:
-            formData.get("position"),
-
-        employmentStatus:
-            formData.get(
-                "employment-status"
-            ),
-
-        dateCreated:
-            new Date().toISOString()
-    };
-
-    MOCK_DATABASE.EMPLOYEE_TABLE.push(
-        employee
+    const employee = buildEmployee(
+        new FormData(elements.form)
     );
+
+    MOCK_DATABASE.EMPLOYEE_TABLE.push(employee);
 
     console.log(
         "EMPLOYEE_TABLE",
         MOCK_DATABASE.EMPLOYEE_TABLE
     );
 
-    form.reset();
+    elements.form.reset();
 
     closeModal();
 
@@ -495,24 +333,14 @@ function submitForm(event) {
 
 /* ---------------- EVENTS ---------------- */
 
-document
-    .getElementById("open-modal-btn")
-    .addEventListener(
-        "click",
-        openModal
-    );
+$("open-modal-btn")
+    .addEventListener("click", openModal);
 
-document
-    .getElementById("close-modal-btn")
-    .addEventListener(
-        "click",
-        closeModal
-    );
+$("close-modal-btn")
+    .addEventListener("click", closeModal);
 
-form.addEventListener(
-    "submit",
-    submitForm
-);
+elements.form
+    .addEventListener("submit", submitForm);
 
 populateDropdowns();
 render();
